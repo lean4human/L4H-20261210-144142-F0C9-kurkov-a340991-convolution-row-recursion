@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The value supplied at index zero does not enter the series. The degree-one coefficient is the first selected entry a(1).",
+      "clause": "input-series",
+      "conclusion": "The existential series is required to equal this exact sourceSeries a, so its coefficient data are fixed for all rows.",
+      "definitions": "PowerSeries.mk assigns zero in degree zero and a(j) in positive degree j, giving the specified formal series in z.",
+      "dependencies": "Construction uses Mathlib PowerSeries.mk and the test j = 0 on the natural index. The rest of the target uses this constructed series.",
+      "hypotheses": "K carries CommSemiring and the input entries are arbitrary. No nonzero, positivity, or divisibility condition is imposed on their values.",
+      "nonvacuity": "For every input sequence there is a witness sourceSeries a for the defining equality, independent of the later row identity.",
+      "quantifiers": "The target quantifies over every commutative semiring and every natural-indexed coefficient sequence. The series retains every positive input index.",
+      "scope_and_credit": "OEIS FORMULA line 234 gives the positive prime input series, and Kurkov’s sentence at line 240 extends the input to arbitrary sequences.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Column zero uses A to the zeroth power, which equals one. The sum at n = 0 has the single index r = 0 and the index r = n is included for every row.",
+      "clause": "coefficient-and-row",
+      "conclusion": "The definitions return the coefficient of degree n in the r-fold convolution and construct the entire polynomial for that row.",
+      "definitions": "PowerSeries.coeff n (A ^ r) gives T_a(n,r). The finite sum embeds each coefficient via Polynomial.C and multiplies by the matching power of Polynomial.X.",
+      "dependencies": "The coefficient depends on Mathlib PowerSeries.coeff and semiring powers. The row construction uses Finset.range, Polynomial.C and Polynomial.X.",
+      "hypotheses": "A is the source series over K and n and r are natural. In the row sum r is restricted by membership in Finset.range (n + 1).",
+      "nonvacuity": "Finset.range (n + 1) contains zero for every natural n. All coefficient and polynomial operations are defined even for an all-zero input.",
+      "quantifiers": "For row n the coefficient index r ranges over the natural numbers from zero through n, inclusive.",
+      "scope_and_credit": "A340991 description at line 131 fixes the row range and FORMULA line 234 fixes the coefficients for primes. The row variable x keeps track of convolution count.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 the initial branch applies. At n = 2 and k = 1 the general branch reads row one at columns two and one. The zero indices have their own branches.",
+      "clause": "shifted-recurrence",
+      "conclusion": "The first positive row gives a(k) as a polynomial. Multiplication in K[x] commutes, so the Lean product in the general step agrees with the displayed order.",
+      "definitions": "The recursive branch uses the previous row at columns k + 1 and one, plus the product of X with the constant embedding of a(k) and the previous first entry.",
+      "dependencies": "Polynomial.C supplies constant polynomials. Recursion decreases in row index, including the branch where the column is increased by one.",
+      "hypotheses": "The positive-column recurrence uses the same arbitrary sequence over a commutative semiring. Its shifts and row restrictions are encoded by the successor patterns.",
+      "nonvacuity": "For every positive column the base row is defined. At every subsequent positive row both referenced entries belong to the already smaller row.",
+      "quantifiers": "The initial equation applies to every column k at least one. The recursive equation applies to every row n at least two and every column k at least one.",
+      "scope_and_credit": "Kurkov’s FORMULA comment at line 240 gives both positive-index recurrence clauses. R(1,k) in the original product becomes the embedded a(k) for arbitrary input.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Row one is included by 1 ≤ n. Row zero is outside the conjectured identity and is present only in the ambient row construction.",
+      "clause": "positive-row-identity",
+      "conclusion": "The entire polynomial on the left equals Polynomial.X multiplied by the same row at column one on the right. The target requests a proof of this equality.",
+      "definitions": "The rowPolynomial uses A, while kurkovR uses a. The witness equality ties these inputs to the same underlying sequence.",
+      "dependencies": "The conclusion consumes the three local series, row-polynomial and recurrence definitions. The separate fixed result proves the same proposition.",
+      "hypotheses": "The coefficient type is a commutative semiring, the series is precisely sourceSeries a, and the selected row is positive.",
+      "nonvacuity": "The sourceSeries witness is available for every a, and at least row one meets the row guard. The theorem is a uniform assertion over all K and a.",
+      "quantifiers": "The order is universal in K and a, existential in the specified series A, then universal in natural n with the guard 1 ≤ n.",
+      "scope_and_credit": "Kurkov’s dated statement supplies x times the first-column entry for every positive row and explicitly proposes the same construction for any sequence.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first positive input coefficient is two and row one is included. The input assigned to zero is ignored by the definitions.",
+      "clause": "prime-specialization",
+      "conclusion": "The instantiated row is the A340991 prime convolution row and satisfies the same equality to x times its first-column array entry.",
+      "definitions": "Instantiate K with natural numbers and take a(j) as the j-th prime for j at least one. The degree-zero value is supplied by sourceSeries.",
+      "dependencies": "Specialization uses the ordinary natural-number semiring instance and the prime sequence as input. No separate primality lemma occurs in the frozen proposition.",
+      "hypotheses": "The natural numbers form a commutative semiring. The prescribed prime sequence is eligible because the target imposes no extra sequence hypotheses.",
+      "nonvacuity": "The natural-number instance and the prescribed prime sequence provide concrete data satisfying the binders and the series witness construction.",
+      "quantifiers": "The source’s prime assignment is a single instance of the universal binders over K and a. The positive-row quantifier stays universal.",
+      "scope_and_credit": "The first sentence of the 5 April 2025 comment is the prime conjecture. The second sentence generalizes it, making the prime case a covered specialization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "In row zero the convolution polynomial is the unit polynomial, whereas the zero-totalized array gives zero at its first column. The equality is posed only for positive rows.",
+      "clause": "zero-index-conventions",
+      "conclusion": "Each recurrence coefficient a(k) is embedded via Polynomial.C, the zeroth power is one, and the row identity is asserted only when 1 ≤ n.",
+      "definitions": "PowerSeries.mk overrides index zero. Array pattern clauses set row zero and column zero to zero. The coefficient definition uses semiring power, including exponent zero.",
+      "dependencies": "The zero power uses the multiplicative identity of PowerSeries K. Constant embedding uses Polynomial.C and the excluded indices are defined by explicit branches.",
+      "hypotheses": "The formalization assumes the algebraic operations of a commutative semiring. The zero-index behavior comes from definitions, so no premise about a(0) is added.",
+      "nonvacuity": "Every positive-index sequence can be supplied as a natural-indexed input by choosing any zero entry, and the chosen entry leaves both constructions unchanged.",
+      "quantifiers": "The zero array row applies to every column, and the zero column applies to every row. The positive-row guard for the identity remains explicit.",
+      "scope_and_credit": "A340991 lists examples 1 and 0,2 in rows zero and one, and Kurkov restricts the equality to positive rows. The totalizations record the Lean indexing conventions.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "dd4c90f71f71f499ddd25d91dce07f8e032a9f710df81fae7ac8bc167f2a87af",
+  "repository": "lean4human/L4H-20261210-144142-F0C9-kurkov-a340991-convolution-row-recursion",
+  "reviewer_operation": "site-review-bKsqchkCqu3-X9lohsYAsJy_pgYIw-WO0zwqZ5tWRC4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The full entry contains one dated conjecture item. It gives a base row and shifted recurrence for primes, the positive-row equality, and the extension to every sequence. The general target covers the prime case by specialization. The triangle description and coefficient formula give the row bounds and convolution definition. The other formulas, examples, programs, and cross-references do not add a separate open question.",
+  "source_digest": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca",
+  "target_id": "proposition"
+}

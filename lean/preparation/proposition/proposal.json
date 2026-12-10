@@ -1,0 +1,105 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $K$ be a commutative semiring and let $a=(a_j)_{j\\ge 1}$ be any sequence in $K$. Let $A(z)=\\sum_{j\\ge 1}a_jz^j$ be its formal power series with zero constant coefficient.",
+      "id": "input-series",
+      "lean_fragment": "noncomputable def KurkovA340991.sourceSeries {K : Type*} [CommSemiring K]\n    (a : ℕ → K) : PowerSeries K :=\n  PowerSeries.mk (fun j => if j = 0 then 0 else a j)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Define the convolution entries and their row polynomial by\n$$\nT_a(n,r)=[z^n]A(z)^r,\\qquad P_{a,n}(x)=\\sum_{r=0}^n T_a(n,r)x^r\n\\qquad(n\\ge 0,\\ 0\\le r\\le n).\n$$",
+      "id": "coefficient-and-row",
+      "lean_fragment": "noncomputable def KurkovA340991.T {K : Type*} [CommSemiring K]\n    (A : PowerSeries K) (n r : ℕ) : K :=\n  PowerSeries.coeff n (A ^ r)\n\n/-- The polynomial whose coefficients are the entries in row n. -/\nnoncomputable def KurkovA340991.rowPolynomial {K : Type*} [CommSemiring K]\n    (A : PowerSeries K) (n : ℕ) : Polynomial K :=\n  ∑ r ∈ Finset.range (n + 1), Polynomial.C (KurkovA340991.T A n r) * Polynomial.X ^ r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $k\\ge 1$, define polynomials $R_a(n,k)\\in K[x]$ by\n$$\n\\begin{aligned}\nR_a(1,k)&=a_k,\\\\\nR_a(n,k)&=R_a(n-1,k+1)+xR_a(n-1,1)a_k\\qquad(n\\ge 2).\n\\end{aligned}\n$$",
+      "id": "shifted-recurrence",
+      "lean_fragment": "noncomputable def KurkovA340991.kurkovR {K : Type*} [CommSemiring K]\n    (a : ℕ → K) : ℕ → ℕ → Polynomial K\n  | 0, _ => 0\n  | 1, 0 => 0\n  | 1, k + 1 => Polynomial.C (a (k + 1))\n  | _n + 2, 0 => 0\n  | n + 2, k + 1 =>\n      KurkovA340991.kurkovR a (n + 1) (k + 2) +\n        Polynomial.X * Polynomial.C (a (k + 1)) * KurkovA340991.kurkovR a (n + 1) 1\ntermination_by n _ => n\ndecreasing_by\n  all_goals simp_wf",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Show that for every $K$ and $a$ as above, and every $n\\ge 1$,\n$$\nP_{a,n}(x)=xR_a(n,1).\n$$",
+      "id": "positive-row-identity",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (K : Type*) [CommSemiring K] (a : ℕ → K),\n    ∃ A : PowerSeries K,\n      A = KurkovA340991.sourceSeries a ∧\n        ∀ n : ℕ, 1 ≤ n →\n          KurkovA340991.rowPolynomial A n = Polynomial.X * KurkovA340991.kurkovR a n 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Taking $K=\\mathbb{N}$ and $a_j$ to be the $j$th prime gives the convolution triangle in OEIS A340991.",
+      "id": "prime-specialization",
+      "lean_fragment": "  ∀ (K : Type*) [CommSemiring K] (a : ℕ → K),\n    ∃ A : PowerSeries K,\n      A = KurkovA340991.sourceSeries a ∧\n        ∀ n : ℕ, 1 ≤ n →\n          KurkovA340991.rowPolynomial A n = Polynomial.X * KurkovA340991.kurkovR a n 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use $A(z)^0=1$ and regard each $a_k$ in the recurrence as a constant polynomial. The Lean definitions assign zero to $R_a(0,k)$ and $R_a(n,0)$ and ignore the input at index zero. The identity concerns positive rows.",
+      "id": "zero-index-conventions",
+      "lean_fragment": "noncomputable def KurkovA340991.sourceSeries {K : Type*} [CommSemiring K]\n    (a : ℕ → K) : PowerSeries K :=\n  PowerSeries.mk (fun j => if j = 0 then 0 else a j)\n\n/-- The coefficient of degree n in the r-fold convolution. -/\nnoncomputable def KurkovA340991.T {K : Type*} [CommSemiring K]\n    (A : PowerSeries K) (n r : ℕ) : K :=\n  PowerSeries.coeff n (A ^ r)\n\n/-- The polynomial whose coefficients are the entries in row n. -/\nnoncomputable def KurkovA340991.rowPolynomial {K : Type*} [CommSemiring K]\n    (A : PowerSeries K) (n : ℕ) : Polynomial K :=\n  ∑ r ∈ Finset.range (n + 1), Polynomial.C (KurkovA340991.T A n r) * Polynomial.X ^ r\n\n/-- Kurkov's shifted recurrence, with zero values along the zero indices. -/\nnoncomputable def KurkovA340991.kurkovR {K : Type*} [CommSemiring K]\n    (a : ℕ → K) : ℕ → ℕ → Polynomial K\n  | 0, _ => 0\n  | 1, 0 => 0\n  | 1, k + 1 => Polynomial.C (a (k + 1))\n  | _n + 2, 0 => 0\n  | n + 2, k + 1 =>\n      KurkovA340991.kurkovR a (n + 1) (k + 2) +\n        Polynomial.X * Polynomial.C (a (k + 1)) * KurkovA340991.kurkovR a (n + 1) 1\ntermination_by n _ => n\ndecreasing_by\n  all_goals simp_wf\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type*) [CommSemiring K] (a : ℕ → K),\n    ∃ A : PowerSeries K,\n      A = KurkovA340991.sourceSeries a ∧\n        ∀ n : ℕ, 1 ≤ n →\n          KurkovA340991.rowPolynomial A n = Polynomial.X * KurkovA340991.kurkovR a n 1",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-62a35956139fb939c14f875d6cd23b3aef136488",
+  "reading": {
+    "en": {
+      "contribution": "The registered proposition states Kurkov’s extension to arbitrary coefficient sequences over commutative semirings. Its conclusion identifies every positive row with x times the first entry of the recursive array.",
+      "credit": "Mikhail Kurkov posed the prime case and the arbitrary-sequence extension on 5 April 2025 in the FORMULA section of OEIS A340991. Alois P. Heinz is the entry author. The TrureTuring team subsequently proved the full commutative-semiring identity in the separately cited fixed Lean declaration.",
+      "motivation": "The shifted recurrence seeks to compute each convolution row as a polynomial whose power of x records the number of times the coefficient sequence is convolved.",
+      "statement": "Let $K$ be a commutative semiring and let $a=(a_j)_{j\\ge 1}$ be any sequence in $K$. Let $A(z)=\\sum_{j\\ge 1}a_jz^j$ be its formal power series with zero constant coefficient. Define the convolution entries and their row polynomial by\n$$\nT_a(n,r)=[z^n]A(z)^r,\\qquad P_{a,n}(x)=\\sum_{r=0}^n T_a(n,r)x^r\n\\qquad(n\\ge 0,\\ 0\\le r\\le n).\n$$\n\nFor $k\\ge 1$, define polynomials $R_a(n,k)\\in K[x]$ by\n$$\n\\begin{aligned}\nR_a(1,k)&=a_k,\\\\\nR_a(n,k)&=R_a(n-1,k+1)+xR_a(n-1,1)a_k\\qquad(n\\ge 2).\n\\end{aligned}\n$$\nShow that for every $K$ and $a$ as above, and every $n\\ge 1$,\n$$\nP_{a,n}(x)=xR_a(n,1).\n$$\nTaking $K=\\mathbb{N}$ and $a_j$ to be the $j$th prime gives the convolution triangle in OEIS A340991.",
+      "title": "Kurkov’s convolution-row recursion conjecture in OEIS A340991"
+    },
+    "zh": {
+      "contribution": "登记命题把 Kurkov 的任意数列推广写成交换半环上的恒等式，断言每个正行的行多项式等于递推数组同一行的首列乘以变量。",
+      "credit": "Mikhail Kurkov 在 2025 年 4 月 5 日的 OEIS A340991 FORMULA 留言中提出素数情形和任意数列推广。Alois P. Heinz 是条目作者。TrureTuring 团队后来在单独引用的固定 Lean 声明中证明了完整的交换半环命题。",
+      "motivation": "移位递推将自卷积三角形的每一行编码成多项式，变量的幂次记录自卷积的次数。",
+      "statement": "设 $K$ 为交换半环，$a=(a_j)_{j\\ge 1}$ 为 $K$ 中任意数列。令 $A(z)=\\sum_{j\\ge 1}a_jz^j$ 为对应的形式幂级数，其常数项为零。定义卷积三角形的各项及其行多项式\n$$\nT_a(n,r)=[z^n]A(z)^r,\\qquad P_{a,n}(x)=\\sum_{r=0}^n T_a(n,r)x^r\n\\qquad(n\\ge 0,\\ 0\\le r\\le n).\n$$\n\n对 $k\\ge 1$，递推定义多项式 $R_a(n,k)\\in K[x]$\n$$\n\\begin{aligned}\nR_a(1,k)&=a_k,\\\\\nR_a(n,k)&=R_a(n-1,k+1)+xR_a(n-1,1)a_k\\qquad(n\\ge 2).\n\\end{aligned}\n$$\n证明对上述任意 $K$ 和 $a$ 以及每个 $n\\ge 1$，都有\n$$\nP_{a,n}(x)=xR_a(n,1).\n$$\n取 $K=\\mathbb{N}$，并令 $a_j$ 为第 $j$ 个素数，就得到 OEIS A340991 中的卷积三角形。",
+      "title": "OEIS A340991 中 Kurkov 的卷积行多项式递推猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-144142-F0C9-kurkov-a340991-convolution-row-recursion",
+  "review_scope": {
+    "boundary_cases": "The series omits index zero, its zeroth power is one, and the array has zero row and column totalizations. The equality begins with row one and the finite row sums include their endpoints.",
+    "correspondence": {
+      "conclusion": "For each coefficient sequence and each positive row, the row polynomial equals Polynomial.X multiplied by the first-column recursive polynomial for that row.",
+      "correspondence": "The power-series variable z distinguishes coefficient extraction from the row variable x. Commutativity of the polynomial semiring identifies the factor order of the printed recurrence and the Lean definition.",
+      "definitions": "The frozen Lean definitions encode the positive input as a zero-constant series, extract coefficients of its powers, form a polynomial from columns zero through n, and define the shifted array by row recursion.",
+      "hypotheses": "The series is fixed by the input sequence over a commutative semiring. The recursion uses positive columns and the requested equality holds for positive row indices.",
+      "reviewer": "site-review-bKsqchkCqu3-X9lohsYAsJy_pgYIw-WO0zwqZ5tWRC4",
+      "scope": "The two sentences at local HTML line 240 state the prime case and its generalization. The prime case follows by taking the natural-number semiring and the sequence of successive primes.",
+      "source_statement": "A340991 FORMULA gives the convolution coefficients and Kurkov’s shifted-array conjecture. The same dated item proposes extending the identity from primes to arbitrary sequences."
+    },
+    "dependencies": "The proposition uses Mathlib coefficient, polynomial, and finite-sum operations with local auxiliary definitions. The separately pinned TrureTuring theorem supplies the prior proof of the full target.",
+    "domains": "Indices are natural numbers. Coefficients lie in an arbitrary commutative semiring K. The series and row values live respectively in PowerSeries K and Polynomial K.",
+    "nonvacuity": "Every input a has a series witness given by sourceSeries a. Row one is admissible, and the first positive column and each recursion branch are defined without any premise on the coefficient values.",
+    "preparer": "site-publication-62a35956139fb939c14f875d6cd23b3aef136488",
+    "reviewer": "site-review-bKsqchkCqu3-X9lohsYAsJy_pgYIw-WO0zwqZ5tWRC4",
+    "source_sha256": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca",
+    "target_digest": "174e195906660ad9ece02aa5e8d3c3f9fb3a737e1dcaf64c8dbad2b66b0604c3"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Mikhail Kurkov"
+    ],
+    "locator": "OEIS A340991, revision 24, FORMULA. The item signed by Mikhail Kurkov on 5 April 2025 gives the prime recurrence and proposes the same recursion for any sequence. The first FORMULA item gives the convolution coefficients.",
+    "path": "README.md",
+    "prior_credit": "Mikhail Kurkov proposed the prime recurrence and its extension to arbitrary sequences in OEIS A340991. The TrureTuring team proved the full commutative-semiring statement in D5.S1.Recurrence.Algebraic.KurkovConvolutionRowRecursion.result at commit 5c944556f920f3b2806b458e82866ad0544e7b5b. The prime case follows by specializing to the sequence of primes in the natural numbers.",
+    "revision": "62a35956139fb939c14f875d6cd23b3aef136488",
+    "sha256": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca"
+  },
+  "source_digest": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca",
+  "sources": {
+    "README.md": {
+      "sha256": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- The input sequence as a series with zero coefficient at degree zero. -/\nnoncomputable def KurkovA340991.sourceSeries {K : Type*} [CommSemiring K]\n    (a : ℕ → K) : PowerSeries K :=\n  PowerSeries.mk (fun j => if j = 0 then 0 else a j)\n\n/-- The coefficient of degree n in the r-fold convolution. -/\nnoncomputable def KurkovA340991.T {K : Type*} [CommSemiring K]\n    (A : PowerSeries K) (n r : ℕ) : K :=\n  PowerSeries.coeff n (A ^ r)\n\n/-- The polynomial whose coefficients are the entries in row n. -/\nnoncomputable def KurkovA340991.rowPolynomial {K : Type*} [CommSemiring K]\n    (A : PowerSeries K) (n : ℕ) : Polynomial K :=\n  ∑ r ∈ Finset.range (n + 1), Polynomial.C (KurkovA340991.T A n r) * Polynomial.X ^ r\n\n/-- Kurkov's shifted recurrence, with zero values along the zero indices. -/\nnoncomputable def KurkovA340991.kurkovR {K : Type*} [CommSemiring K]\n    (a : ℕ → K) : ℕ → ℕ → Polynomial K\n  | 0, _ => 0\n  | 1, 0 => 0\n  | 1, k + 1 => Polynomial.C (a (k + 1))\n  | _n + 2, 0 => 0\n  | n + 2, k + 1 =>\n      KurkovA340991.kurkovR a (n + 1) (k + 2) +\n        Polynomial.X * Polynomial.C (a (k + 1)) * KurkovA340991.kurkovR a (n + 1) 1\ntermination_by n _ => n\ndecreasing_by\n  all_goals simp_wf\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type*) [CommSemiring K] (a : ℕ → K),\n    ∃ A : PowerSeries K,\n      A = KurkovA340991.sourceSeries a ∧\n        ∀ n : ℕ, 1 ≤ n →\n          KurkovA340991.rowPolynomial A n = Polynomial.X * KurkovA340991.kurkovR a n 1\n",
+    "state": "preparing",
+    "target_digest": "174e195906660ad9ece02aa5e8d3c3f9fb3a737e1dcaf64c8dbad2b66b0604c3"
+  },
+  "target_id": "proposition"
+}
