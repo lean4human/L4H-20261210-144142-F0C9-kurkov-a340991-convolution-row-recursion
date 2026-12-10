@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-144142-F0C9-kurkov-a340991-convolution-row-recursion",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $K$ be a commutative semiring and let $a=(a_j)_{j\\ge 1}$ be any sequence in $K$. Let $A(z)=\\sum_{j\\ge 1}a_jz^j$ be its formal power series with zero constant coefficient. Define the convolution entries and their row polynomial by\n$$\nT_a(n,r)=[z^n]A(z)^r,\\qquad P_{a,n}(x)=\\sum_{r=0}^n T_a(n,r)x^r\n\\qquad(n\\ge 0,\\ 0\\le r\\le n).\n$$\n\nFor $k\\ge 1$, define polynomials $R_a(n,k)\\in K[x]$ by\n$$\n\\begin{aligned}\nR_a(1,k)&=a_k,\\\\\nR_a(n,k)&=R_a(n-1,k+1)+xR_a(n-1,1)a_k\\qquad(n\\ge 2).\n\\end{aligned}\n$$\nShow that for every $K$ and $a$ as above, and every $n\\ge 1$,\n$$\nP_{a,n}(x)=xR_a(n,1).\n$$\nTaking $K=\\mathbb{N}$ and $a_j$ to be the $j$th prime gives the convolution triangle in OEIS A340991.",
+          "title": "Kurkov’s convolution-row recursion conjecture in OEIS A340991",
+          "value": "The recurrence computes each convolution row as a polynomial, with the degree tracking the number of convolutions. Its uniformity shows that the same rule applies across coefficient sequences."
+        },
+        "zh": {
+          "statement": "设 $K$ 为交换半环，$a=(a_j)_{j\\ge 1}$ 为 $K$ 中任意数列。令 $A(z)=\\sum_{j\\ge 1}a_jz^j$ 为对应的形式幂级数，其常数项为零。定义卷积三角形的各项及其行多项式\n$$\nT_a(n,r)=[z^n]A(z)^r,\\qquad P_{a,n}(x)=\\sum_{r=0}^n T_a(n,r)x^r\n\\qquad(n\\ge 0,\\ 0\\le r\\le n).\n$$\n\n对 $k\\ge 1$，递推定义多项式 $R_a(n,k)\\in K[x]$\n$$\n\\begin{aligned}\nR_a(1,k)&=a_k,\\\\\nR_a(n,k)&=R_a(n-1,k+1)+xR_a(n-1,1)a_k\\qquad(n\\ge 2).\n\\end{aligned}\n$$\n证明对上述任意 $K$ 和 $a$ 以及每个 $n\\ge 1$，都有\n$$\nP_{a,n}(x)=xR_a(n,1).\n$$\n取 $K=\\mathbb{N}$，并令 $a_j$ 为第 $j$ 个素数，就得到 OEIS A340991 中的卷积三角形。",
+          "title": "OEIS A340991 中 Kurkov 的卷积行多项式递推猜想",
+          "value": "该递推式直接给出卷积三角形的行多项式，其中幂次记录卷积次数。猜想断言同一递推规则适用于任意系数数列。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Mikhail Kurkov"
+        ],
+        "locator": "OEIS A340991, revision 24, FORMULA. The item signed by Mikhail Kurkov on 5 April 2025 gives the prime recurrence and proposes the same recursion for any sequence. The first FORMULA item gives the convolution coefficients.",
+        "path": "README.md",
+        "prior_credit": "Mikhail Kurkov proposed the prime recurrence and its extension to arbitrary sequences in OEIS A340991. The TrureTuring team proved the full commutative-semiring statement in D5.S1.Recurrence.Algebraic.KurkovConvolutionRowRecursion.result at commit 5c944556f920f3b2806b458e82866ad0544e7b5b. The prime case follows by specializing to the sequence of primes in the natural numbers.",
+        "revision": "62a35956139fb939c14f875d6cd23b3aef136488",
+        "sha256": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca"
+      },
+      "state": "preparing",
+      "target_digest": "174e195906660ad9ece02aa5e8d3c3f9fb3a737e1dcaf64c8dbad2b66b0604c3"
+    }
+  }
 }
