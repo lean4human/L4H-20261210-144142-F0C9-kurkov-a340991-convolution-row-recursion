@@ -24,6 +24,30 @@
           "value": "该递推式直接给出卷积三角形的行多项式，其中幂次记录卷积次数。猜想断言同一递推规则适用于任意系数数列。"
         }
       },
+      "review": {
+        "boundary_cases": "The series omits index zero, its zeroth power is one, and the array has zero row and column totalizations. The equality begins with row one and the finite row sums include their endpoints.",
+        "correspondence": {
+          "conclusion": "For each coefficient sequence and each positive row, the row polynomial equals Polynomial.X multiplied by the first-column recursive polynomial for that row.",
+          "correspondence": "The power-series variable z distinguishes coefficient extraction from the row variable x. Commutativity of the polynomial semiring identifies the factor order of the printed recurrence and the Lean definition.",
+          "definitions": "The frozen Lean definitions encode the positive input as a zero-constant series, extract coefficients of its powers, form a polynomial from columns zero through n, and define the shifted array by row recursion.",
+          "hypotheses": "The series is fixed by the input sequence over a commutative semiring. The recursion uses positive columns and the requested equality holds for positive row indices.",
+          "reviewer": "site-review-bKsqchkCqu3-X9lohsYAsJy_pgYIw-WO0zwqZ5tWRC4",
+          "scope": "The two sentences at local HTML line 240 state the prime case and its generalization. The prime case follows by taking the natural-number semiring and the sequence of successive primes.",
+          "source_statement": "A340991 FORMULA gives the convolution coefficients and Kurkov’s shifted-array conjecture. The same dated item proposes extending the identity from primes to arbitrary sequences."
+        },
+        "dependencies": "The proposition uses Mathlib coefficient, polynomial, and finite-sum operations with local auxiliary definitions. The separately pinned TrureTuring theorem supplies the prior proof of the full target.",
+        "domains": "Indices are natural numbers. Coefficients lie in an arbitrary commutative semiring K. The series and row values live respectively in PowerSeries K and Polynomial K.",
+        "evidence": {
+          "audit_sha256": "8f0eb356ffd7d2cd059258a45506cd8ba628435d12a408c148c7a9d47c0ba484",
+          "owner_pull_request": 1,
+          "proposal_sha256": "dd4c90f71f71f499ddd25d91dce07f8e032a9f710df81fae7ac8bc167f2a87af"
+        },
+        "nonvacuity": "Every input a has a series witness given by sourceSeries a. Row one is admissible, and the first positive column and each recursion branch are defined without any premise on the coefficient values.",
+        "preparer": "site-publication-62a35956139fb939c14f875d6cd23b3aef136488",
+        "reviewer": "site-review-bKsqchkCqu3-X9lohsYAsJy_pgYIw-WO0zwqZ5tWRC4",
+        "source_sha256": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca",
+        "target_digest": "174e195906660ad9ece02aa5e8d3c3f9fb3a737e1dcaf64c8dbad2b66b0604c3"
+      },
       "source": {
         "authors": [
           "Mikhail Kurkov"
@@ -34,7 +58,7 @@
         "revision": "62a35956139fb939c14f875d6cd23b3aef136488",
         "sha256": "903bde074f8471cac122dae43e4b500c6da63bfcb5fe1985e45e9b6a949f0bca"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "174e195906660ad9ece02aa5e8d3c3f9fb3a737e1dcaf64c8dbad2b66b0604c3"
     }
   }
