@@ -8,15 +8,17 @@ private theorem kurkovA340991_recursion_eq {K : Type*} [CommSemiring K]
     (a : ℕ → K) (n k : ℕ) :
     KurkovA340991.kurkovR a n k = kurkovR a n k := by
   induction n generalizing k with
-  | zero => simp only [KurkovA340991.kurkovR, kurkovR]
+  | zero => rw [KurkovA340991.kurkovR.eq_1, kurkovR.eq_1]
   | succ n ih =>
       cases n with
       | zero =>
-          cases k <;> simp only [KurkovA340991.kurkovR, kurkovR]
+          cases k with
+          | zero => rw [KurkovA340991.kurkovR.eq_2, kurkovR.eq_2]
+          | succ k => rw [KurkovA340991.kurkovR.eq_3, kurkovR.eq_3]
       | succ n =>
           cases k with
-          | zero => simp only [KurkovA340991.kurkovR, kurkovR]
-          | succ k => simp only [KurkovA340991.kurkovR, kurkovR, ih]
+          | zero => rw [KurkovA340991.kurkovR.eq_4, kurkovR.eq_4]
+          | succ k => rw [KurkovA340991.kurkovR.eq_5, kurkovR.eq_5, ih, ih]
 
 theorem wishpool_solution : wishpool_target_prop := by
   intro K _ a
